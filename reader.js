@@ -43,9 +43,9 @@ function lesson(l,i){clear();let item=levels[l][i],key=l+'-'+i;btn('‹ '+l,()=>
  if(!item.media.length&&!act.regle)el('p','Grammaire · contenu disponible sur le site du cours.');
  item.media.forEach(m=>{let box=el('article',''),name=decodeURIComponent(new URL(m.url).pathname.split('/').pop()),video=name.endsWith('.mp4');el('b',m.label+' ',box);
  let play=btn(local?'Lire':'Lire depuis le dépôt privé',async()=>{let id=rev;play.disabled=true;try{
- if(local){let p=el(video?'video':'audio','',box);p.controls=true;p.src='../medias/'+name;p.onerror=()=>{s.textContent='Fichier absent du dossier medias.'};play.remove();p.play().catch(()=>{});return}
+ if(local){let p=el(video?'video':'audio','',box);p.controls=true;p.src='../medias/'+name;p.onerror=()=>{s.textContent='Fichier absent du dossier medias.'};if(video)texteVideo(l,i,p,box);play.remove();p.play().catch(()=>{});return}
  let blob=await (await read('medias/'+name)).blob();if(id!==rev)return;
- let url=URL.createObjectURL(new Blob([blob],{type:video?'video/mp4':''}));urls.push(url);let player=el(video?'video':'audio','',box);player.controls=true;player.src=url;player.onerror=()=>{if(id===rev)s.textContent='Format non lisible.'};play.remove();player.play().catch(()=>{})}
+ let url=URL.createObjectURL(new Blob([blob],{type:video?'video/mp4':''}));urls.push(url);let player=el(video?'video':'audio','',box);player.controls=true;player.src=url;player.onerror=()=>{if(id===rev)s.textContent='Format non lisible.'};if(video)texteVideo(l,i,player,box);play.remove();player.play().catch(()=>{})}
  catch(e){if(id===rev){s.textContent=e.message+' Le lien CNED nécessite un accès actif.';play.disabled=false}}},box);
  link('Source CNED ↗',m.url);box.append(v.lastChild)})}
 function card(l,i,n){clear();let set=cards[l+'-'+i],a=set[n];btn('‹ Revenir à la leçon',()=>lesson(l,i));el('b',(n+1)+' / '+set.length);let bar=el('progress','');bar.max=set.length;bar.value=n+1;el('h1','Révisez le vocabulaire');let box=el('article','');box.lang='pt-PT';el('h2',a[0],box);el('em',a[1],box);el('p',a[2],box);el('hr','',box);el('small','Exemple',box);el('p',a[3],box);
@@ -156,5 +156,17 @@ function drawExo(l,i,d,n){
  }
  if(n)btn('Précédent',()=>drawExo(l,i,d,n-1));
  btn(n+1===size?'Terminer':'Continuer',()=>n+1===size?lesson(l,i):drawExo(l,i,d,n+1),v,'blue')
+}
+// Répliques sous la vidéo : la réplique en cours, et tout le texte sur demande.
+async function texteVideo(l,i,video,box){
+ if(!actes[l+'-'+i]?.soustitres)return;
+ let d;const id=rev;try{d=await (await read('soustitres/'+l+'-'+i+'.json')).json()}catch{return}
+ if(id!==rev)return;
+ const vu=el('p','',box,'replique');vu.lang='pt-PT';
+ const tout=btn('Afficher tout le texte',()=>{liste.hidden=!liste.hidden;tout.textContent=liste.hidden?'Afficher tout le texte':'Masquer le texte'},box);
+ const liste=el('div','',box,'texte');liste.hidden=true;liste.lang='pt-PT';
+ const lignes=d.cues.map(c=>c.x?btn(c.x,()=>{video.currentTime=c.t+.05;video.play().catch(()=>{})},liste):null);
+ const suit=()=>{let k=-1;d.cues.forEach((c,n)=>{if(c.t<=video.currentTime)k=n});vu.textContent=k<0?'':d.cues[k].x;lignes.forEach((b,n)=>b&&b.classList.toggle('en-cours',n===k))};
+ video.addEventListener('timeupdate',suit);video.addEventListener('seeked',suit);suit()
 }
 if(local)open_().catch(e=>{s.textContent=e.message});else login();
