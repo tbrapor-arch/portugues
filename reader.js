@@ -38,7 +38,8 @@ function lesson(l,i){clear();let item=levels[l][i],key=l+'-'+i;btn('‹ '+l,()=>
  if(cards[key])btn('Vocabulaire · '+cards[key].length+' fiches',()=>card(l,i,0),v,'blue');
  const act=actes[key]||{};
  if(act.regle)btn('Règle de grammaire',()=>regle(l,i),v,'blue');
- (act.exercices||[]).forEach((x,k,all)=>btn((x.test?'Test récapitulatif':'Exercice'+(all.filter(y=>!y.test).length>1?' '+(k+1):''))+' · '+x.questions+' question'+(x.questions>1?'s':''),()=>exercice(l,i,x),v,'blue'));
+ (act.exercices||[]).forEach((x,k,all)=>btn('Exercice'+(all.length>1?' '+(k+1):'')+' · '+x.questions+' question'+(x.questions>1?'s':''),()=>exercice(l,i,x),v,'blue'));
+ if(act.test)btn('Test récapitulatif · '+act.test+' mots',()=>test(l,i),v,'blue');
  if(!item.media.length&&!act.regle)el('p','Grammaire · contenu disponible sur le site du cours.');
  item.media.forEach(m=>{let box=el('article',''),name=decodeURIComponent(new URL(m.url).pathname.split('/').pop()),video=name.endsWith('.mp4');el('b',m.label+' ',box);
  let play=btn(local?'Lire':'Lire depuis le dépôt privé',async()=>{let id=rev;play.disabled=true;try{
@@ -88,24 +89,57 @@ function drawRegle(l,i,blocs){
  el('small','Traductions automatiques du CNED (Google), parfois approximatives.',box);etat();
 }
 function exercice(l,i,x){charger('entrainement/'+x.nom+'.json','Chargement de l’exercice…',d=>drawExo(l,i,d,0))}
+// Test recréé depuis les fiches : phrase d’exemple à trou, définition en indice.
+const base=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function trou(mot,phrase){
+ const jetons=[...phrase.matchAll(/[\p{L}\p{M}-]+/gu)],w=mot.split(/[\s….]+/).filter(Boolean);
+ const pres=(a,b)=>{a=base(a);b=base(b);const n=Math.max(Math.min(3,a.length),Math.ceil(a.length*.6));return a===b||(a.length>2&&b.slice(0,n)===a.slice(0,n))};
+ let best=null;
+ for(let k=0;k+w.length<=jetons.length;k++){
+  const ok=w.filter((x,j)=>pres(x,jetons[k+j][0])).length;
+  if(ok>w.length*.6&&(!best||ok>best.ok)){const f=jetons[k+w.length-1];best={ok,a:jetons[k].index,b:f.index+f[0].length}}
+ }
+ return best&&{question:phrase.slice(0,best.a)+'____'+phrase.slice(best.b),bonne:phrase.slice(best.a,best.b)};
+}
+function test(l,i){charger('vocabulaire/'+l+'-'+i+'.json','Chargement du test…',p=>{
+ const questions=p.rows.map(r=>{const [mot,cat,def,ex]=r.text,t=trou(mot,ex);
+  return {consigne:'Écrivez la bonne réponse.',question:t?t.question:'____',indice:def+(cat?' ('+cat+')':''),saisie:true,bonnes:t?[t.bonne]:[mot],apres:t?ex:mot+' · '+ex,sons:r.files.map(f=>p.sounds[f]).filter(Boolean)}});
+ for(let n=questions.length-1;n>0;n--){const k=Math.floor(Math.random()*(n+1));[questions[n],questions[k]]=[questions[k],questions[n]]}
+ drawExo(l,i,{questions,medias:{}},0)
+})}
+function son(b64,type,box){
+ const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:type||'audio/mpeg'}));urls.push(url);
+ const e=el(type?.startsWith('image/')?'img':'audio','',box);if(e.tagName==='IMG')e.alt='';else e.controls=true;e.src=url
+}
 function drawExo(l,i,d,n){
  clear();const q=d.questions[n],size=d.questions.length;
  btn('‹ Revenir à la leçon',()=>lesson(l,i));el('b',(n+1)+' / '+size);
  const box=el('article','');box.lang='pt-PT';
- for(const m of q.medias||[]){
-  const f=d.medias[m];if(!f)continue;
-  const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.data),c=>c.charCodeAt(0))],{type:f.type}));urls.push(url);
-  if(f.type.startsWith('image/')){const g=el('img','',box);g.src=url;g.alt=''}else{const a=el('audio','',box);a.controls=true;a.src=url}
+ for(const m of q.medias||[])if(d.medias[m])son(d.medias[m].data,d.medias[m].type,box);
+ const info=el('p','');info.setAttribute('role','status');
+ const sait=(q.bonnes||[]).length>0;
+ const fin=ok=>{
+  info.textContent=!sait?'Corrigé non enregistré pour cette question.':(ok?'Correct.':'La bonne réponse est : '+q.bonnes.join(' · '))+(q.propose?' (réponse proposée, non vérifiée par le CNED)':'');
+  if(q.apres){el('p',q.apres,box);(q.sons||[]).forEach(x=>son(x,'',box))}
+ };
+ if(q.texte!==undefined)el('p',q.texte,box,'brut');
+ else{
+  if(q.consigne)el('small',q.consigne,box);el('h2',q.question,box);if(q.indice)el('p','Indice : '+q.indice,box);
+  if(q.choix){
+   const tous=q.choix.map(c=>btn(c,()=>{
+    const ok=q.bonnes.includes(c);
+    tous.forEach((b,k)=>{b.disabled=true;if(q.bonnes.includes(q.choix[k]))b.classList.add('juste');else if(sait&&q.choix[k]===c)b.classList.add('faux')});fin(ok)
+   },box,'choix'));
+  }else{
+   const champs=(q.bonnes.length?q.bonnes:['']).map((_,k)=>{const f=el('input','',box);f.autocomplete='off';f.autocapitalize='off';f.spellcheck=false;f.setAttribute('aria-label','Réponse '+(k+1));return f});
+   const plat=t=>t.trim().toLowerCase().replace(/\s+/g,' ').normalize('NFC');
+   const go=btn('Vérifier',()=>{
+    go.disabled=true;let ok=true;
+    champs.forEach((f,k)=>{f.disabled=true;const j=sait&&plat(f.value)===plat(q.bonnes[k]);if(!j)ok=false;if(sait)f.classList.add(j?'juste':'faux')});fin(ok)
+   },box,'blue');
+   champs.forEach(f=>f.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled)go.click()});champs[0].focus();
+  }
  }
- if(q.choix){
-  if(q.consigne)el('small',q.consigne,box);el('h2',q.question,box);
-  const info=el('p','');info.setAttribute('role','status');
-  const tous=q.choix.map(c=>btn(c,()=>{
-   tous.forEach((b,k)=>{b.disabled=true;if(q.bonnes.includes(q.choix[k]))b.classList.add('juste')});
-   const ok=q.bonnes.includes(c);if(!ok)tous[q.choix.indexOf(c)].classList.add('faux');
-   info.textContent=ok?'Correct.':'La bonne réponse est : '+q.bonnes.join(' · ');
-  },box,'choix'));
- }else{const p=el('p','',box);p.textContent=q.texte;p.className='brut'}
  if(n)btn('Précédent',()=>drawExo(l,i,d,n-1));
  btn(n+1===size?'Terminer':'Continuer',()=>n+1===size?lesson(l,i):drawExo(l,i,d,n+1),v,'blue')
 }
