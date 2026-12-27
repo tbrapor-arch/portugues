@@ -119,17 +119,31 @@ function drawExo(l,i,d,n){
  const info=el('p','');info.setAttribute('role','status');
  const sait=(q.bonnes||[]).length>0;
  const fin=ok=>{
-  info.textContent=!sait?'Corrigé non enregistré pour cette question.':(ok?'Correct.':'La bonne réponse est : '+q.bonnes.join(' · '))+(q.propose?' (réponse proposée, non vérifiée par le CNED)':'');
+  info.textContent=!sait?'Pas de corrigé pour cette question.':(ok?'Correct.':'La bonne réponse est : '+q.bonnes.join(' · '))+(q.propose?' (réponse proposée par Claude, sans corrigé du CNED)':'');
   if(q.apres){el('p',q.apres,box);(q.sons||[]).forEach(x=>son(x,'',box))}
  };
  if(q.texte!==undefined)el('p',q.texte,box,'brut');
  else{
-  if(q.consigne)el('small',q.consigne,box);el('h2',q.question,box);if(q.indice)el('p','Indice : '+q.indice,box);
+  if(q.consigne)el('small',q.consigne,box);if(q.question)el('h2',q.question,box);if(q.indice)el('p','Indice : '+q.indice,box);
   if(q.choix){
    const tous=q.choix.map(c=>btn(c,()=>{
     const ok=q.bonnes.includes(c);
     tous.forEach((b,k)=>{b.disabled=true;if(q.bonnes.includes(q.choix[k]))b.classList.add('juste');else if(sait&&q.choix[k]===c)b.classList.add('faux')});fin(ok)
    },box,'choix'));
+  }else if(q.mots){
+   const ligne=el('p','',box,'ligne'),pris=[];ligne.setAttribute('aria-label','Ta phrase');
+   const reserve=el('div','',box);
+   const dessine=()=>{
+    ligne.replaceChildren();reserve.replaceChildren();
+    if(!pris.length)ligne.textContent='Choisis les mots dans l’ordre.';
+    pris.forEach((k,j)=>btn(q.mots[k],()=>{pris.splice(j,1);dessine()},ligne));
+    q.mots.forEach((m,k)=>{if(!pris.includes(k))btn(m,()=>{pris.push(k);dessine()},reserve)});
+    go.disabled=pris.length<q.mots.length
+   };
+   const go=btn('Vérifier',()=>{
+    const dit=pris.map(k=>q.mots[k]).join(' '),ok=q.bonnes.includes(dit);
+    [...ligne.children].forEach(b=>b.disabled=true);go.disabled=true;if(sait)ligne.classList.add(ok?'juste':'faux');fin(ok)
+   },box,'blue');dessine();
   }else{
    const champs=(q.bonnes.length?q.bonnes:['']).map((_,k)=>{const f=el('input','',box);f.autocomplete='off';f.autocapitalize='off';f.spellcheck=false;f.setAttribute('aria-label','Réponse '+(k+1));return f});
    const plat=t=>t.trim().toLowerCase().replace(/\s+/g,' ').normalize('NFC');
