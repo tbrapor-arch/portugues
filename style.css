@@ -45,8 +45,10 @@ main{max-width:74rem;margin:auto;padding:0 1rem 6rem;min-height:70vh}
 .module h2{font-size:1.3rem;margin-bottom:.35rem}
 .module a{display:flex;gap:.75rem;justify-content:space-between;padding:.45rem 0;border-top:1px solid var(--joint);text-decoration:none}
 .module a:hover span:first-child{text-decoration:underline}
-.module a:visited{color:var(--sourd)}
 .module a span:last-child{flex:none;color:var(--sourd);font-size:.95rem}
+.areprendre{padding-top:1rem}
+.coche-ok{width:1rem;height:1rem;fill:none;stroke:var(--certo);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.1em}.etapes .coche-ok{margin-left:.35rem}
+.fin-partie{margin-top:1.5rem}
 /* Leçon */
 .tete-lecon{padding:1.5rem 0 1rem}.tete-lecon p{margin-bottom:.25rem}
 .etapes{position:sticky;top:3.8rem;z-index:4;background:var(--calcaire);border-bottom:1px solid var(--joint);gap:1.5rem;flex-wrap:nowrap;overflow-x:auto;margin:0 -1rem;padding:0 1rem}
@@ -75,7 +77,9 @@ video{display:block;width:100%;background:#000;aspect-ratio:16/9}
 .regle .fr{display:none;font:1.1rem/1.5 var(--fr);color:var(--sourd);margin-top:.15rem}.avec-fr .fr{display:block!important}
 .defile{overflow-x:auto}table{border-collapse:collapse;min-width:100%;font:1.15rem/1.4 var(--pt)}td{border:1px solid var(--joint);padding:.45rem .7rem;vertical-align:top;white-space:pre-line}tr:first-child td{font-weight:700;background:var(--dalle)}
 /* Exercices */
-.exo{max-width:46rem;border-top:3px solid var(--basalte);padding-top:1rem}.exo+.exo{margin-top:3rem}
+.exo{max-width:46rem;border-top:3px solid var(--basalte);padding-top:1rem}.bloc-exo+.bloc-exo{margin-top:3rem}.dernier{max-width:46rem;margin-top:1rem}
+.accents{display:flex;flex-wrap:wrap;gap:.35rem}.accents button{min-width:2.75rem;padding:.3rem .5rem;font:1.25rem/1 var(--pt);color:inherit}
+.presque{background:var(--certo-fond)!important;border:1px dashed var(--certo)!important;color:var(--certo)!important}
 .exo>*+*{margin-top:1rem}.enonce{font:1.45rem/1.4 var(--pt);white-space:pre-line}
 .choix{display:grid;gap:.5rem}.choix button{text-align:left;font:1.2rem/1.35 var(--pt);color:inherit}
 .juste{background:var(--certo-fond)!important;border-color:var(--certo)!important;color:var(--certo)!important}
@@ -84,10 +88,10 @@ video{display:block;width:100%;background:#000;aspect-ratio:16/9}
 .verdict{min-height:1.5em}.verdict b{font-family:var(--pt)}
 .suite{display:flex;justify-content:space-between;gap:1rem;margin-top:4rem;border-top:1px solid var(--joint);padding-top:1rem}.suite a:last-child{margin-left:auto;text-align:right}
 /* Recherche, réglages, définition */
-.trouve li{border-top:1px solid var(--joint)}.trouve a{display:block;padding:.7rem 0;color:inherit;text-decoration:none}.trouve a:hover b{color:var(--azul)}.trouve b{font:700 1.25rem/1.3 var(--pt)}.trouve span{display:block;font:1.1rem/1.4 var(--pt)}.trouve small{font-size:.95rem;color:var(--sourd)}
+.trouve li{border-top:1px solid var(--joint)}.trouve a{display:block;padding:.7rem 0;color:inherit;text-decoration:none}.trouve a:hover b{color:var(--azul)}.trouve b{font:700 1.25rem/1.3 var(--pt)}.trouve span{display:block;font:1.1rem/1.4 var(--pt)}.exo .trouve li{padding:.5rem 0}.trouve small{font-size:.95rem;color:var(--sourd)}
 mark{background:none;color:var(--azul);font-weight:700}
 .reglage{max-width:44rem;border-top:1px solid var(--joint);padding:1.25rem 0}.reglage>*+*{margin-top:.6rem}
 progress{width:100%;accent-color:var(--azul)}
 .coche{display:flex;gap:.6rem;align-items:center}.coche input{width:1.25rem;height:1.25rem;accent-color:var(--azul)}
-#bulle{position:absolute;z-index:6;width:min(22rem,calc(100vw - 2rem));background:var(--calcaire);border:2px solid var(--basalte);border-radius:3px;padding:.9rem 1rem}#bulle>*+*{margin-top:.4rem}#bulle .t{display:flex;gap:.4rem;align-items:center;font:700 1.35rem/1.2 var(--pt)}#bulle p{font:1.1rem/1.4 var(--pt)}
+#bulle{position:absolute;z-index:6;width:min(22rem,calc(100vw - 2rem));background:var(--calcaire);border:2px solid var(--basalte);border-radius:3px;padding:.9rem 1rem}#bulle>*+*{margin-top:.4rem}#bulle .t{display:flex;gap:.4rem;align-items:center;font:700 1.35rem/1.2 var(--pt)}#bulle p{font:1.1rem/1.4 var(--pt)}#bulle .e{display:flex;gap:.4rem;align-items:center;font-style:italic}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}

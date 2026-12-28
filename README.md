@@ -15,6 +15,7 @@ Site personnel pour étudier le portugais européen (B1 et B2). Ce dépôt ne co
 
 - **Accès :** jeton GitHub limité à `portugues-private`, Contents en lecture seule, saisi une fois par appareil. Jamais dans le code ni dans une URL.
 - **Cache :** chaque fichier lu est gardé sur l’appareil et n’est relu que si son empreinte change. Se déconnecter efface tout.
+- **Suivi :** parties terminées, dernier résultat et questions ratées, dans le navigateur (`portugues.suivi`, `portugues.rates`). Rien n’est envoyé.
 - **Dossier hors ligne :** `python preparer.py --site ../portugues` copie le site dans `hors-ligne/` du dépôt privé.
 
 Aucun contenu du cours ne doit entrer dans ce dépôt. Police Alegreya, licence OFL (`polices/OFL.txt`).
